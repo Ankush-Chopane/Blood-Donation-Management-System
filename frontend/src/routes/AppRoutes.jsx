@@ -16,12 +16,12 @@ const VerifyEmail = lazy(() => import('../pages/VerifyEmail'));
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { token, user, loading } = useAuth();
 
-  if (loading) {
-    return <PageSkeleton compact />;
-  }
-
   if (!token) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (loading && !user) {
+    return <PageSkeleton compact />;
   }
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {

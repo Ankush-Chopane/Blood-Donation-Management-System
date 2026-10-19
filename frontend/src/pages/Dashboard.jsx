@@ -33,6 +33,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import PageSkeleton from '../components/PageSkeleton';
 
 const ROLE_META = {
   admin: {
@@ -1174,7 +1175,9 @@ const Dashboard = () => {
     }
   };
 
-  if (!user) return null;
+  if (!user) {
+    return <PageSkeleton compact />;
+  }
 
   return (
     <div className={isDark ? 'dark' : ''}>

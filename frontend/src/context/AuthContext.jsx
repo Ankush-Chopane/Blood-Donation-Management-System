@@ -3,12 +3,20 @@ import api, { API_URL } from '../services/api';
 import AuthContext from './AuthContextCore';
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading, setLoading] = useState(() => !localStorage.getItem('user'));
 
   const logout = useCallback(() => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setToken(null);
     setUser(null);
   }, []);
@@ -17,6 +25,7 @@ export const AuthProvider = ({ children }) => {
     const fetchUser = async () => {
       if (!token) {
         setUser(null);
+        localStorage.removeItem('user');
         setLoading(false);
         return;
       }
@@ -25,12 +34,16 @@ export const AuthProvider = ({ children }) => {
         const res = await api.get('/auth/me');
         if (res.data.success) {
           setUser(res.data.data);
+          localStorage.setItem('user', JSON.stringify(res.data.data));
         } else {
           logout();
         }
       } catch (err) {
         console.error('Error fetching current user:', err);
-        logout();
+        // Only log out if the token was specifically rejected with 401
+        if (err.response?.status === 401) {
+          logout();
+        }
       } finally {
         setLoading(false);
       }
@@ -47,6 +60,7 @@ export const AuthProvider = ({ children }) => {
         const userData = res.data.data?.user;
 
         localStorage.setItem('token', userToken);
+        localStorage.setItem('user', JSON.stringify(userData));
         setToken(userToken);
         setUser(userData);
 
@@ -77,13 +91,16 @@ export const AuthProvider = ({ children }) => {
       });
       if (res.data.success) {
         setUser(res.data.data);
+        localStorage.setItem('user', JSON.stringify(res.data.data));
         return { success: true };
       }
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       setToken(null);
       return { success: false, error: 'Failed to load user profile.' };
     } catch (err) {
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       setToken(null);
       return {
         success: false,
@@ -100,6 +117,7 @@ export const AuthProvider = ({ children }) => {
         const userData = res.data.data?.user;
 
         localStorage.setItem('token', userToken);
+        localStorage.setItem('user', JSON.stringify(userData));
         setToken(userToken);
         setUser(userData);
 
