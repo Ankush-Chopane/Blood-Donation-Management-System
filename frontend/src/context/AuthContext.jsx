@@ -55,9 +55,14 @@ export const AuthProvider = ({ children }) => {
 
       return { success: false, error: 'Login failed. Please try again.' };
     } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        (err.code === 'ECONNABORTED'
+          ? 'Server is starting up from sleep. Please wait a moment and try again.'
+          : err.message || 'Login failed. Please try again.');
       return {
         success: false,
-        error: err.response?.data?.message || 'Login failed. Please try again.'
+        error: message
       };
     }
   };
@@ -82,7 +87,7 @@ export const AuthProvider = ({ children }) => {
       setToken(null);
       return {
         success: false,
-        error: err.response?.data?.message || 'Authentication failed.'
+        error: err.response?.data?.message || err.message || 'Authentication failed.'
       };
     }
   };
@@ -103,9 +108,14 @@ export const AuthProvider = ({ children }) => {
 
       return { success: false, error: 'Registration failed.' };
     } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        (err.code === 'ECONNABORTED'
+          ? 'Server is starting up from sleep. Please wait a moment and try again.'
+          : err.message || 'Registration failed.');
       return {
         success: false,
-        error: err.response?.data?.message || 'Registration failed.'
+        error: message
       };
     }
   };
