@@ -1,50 +1,25 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppState } from '../context/AppStateContext';
-import { LANGUAGES } from '../mocks/appData';
 import AppShell from '../components/ui/AppShell';
 import Button from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 
 const Welcome = () => {
   const navigate = useNavigate();
-  const { language, setLanguage } = useAppState();
 
   return (
     <AppShell showTabBar={false} className="bg-surface">
       <div className="flex-1 flex flex-col justify-between px-6 pt-8 pb-8">
-        {/* Top bar with logo + language picker */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-[12px] bg-teal text-white flex items-center justify-center shadow-sm">
-              <Icon name="drop" size={22} filled />
-            </div>
-            <div>
-              <p className="text-[16px] font-extrabold text-charcoal leading-tight">
-                Every Drop Counts
-              </p>
-              <p className="text-[12px] text-charcoal-subtle">Punjab · India</p>
-            </div>
+        {/* Top bar with logo */}
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-[12px] bg-teal text-white flex items-center justify-center shadow-sm">
+            <Icon name="drop" size={22} filled />
           </div>
-
-          <div className="relative flex items-center">
-            <Icon
-              name="globe"
-              size={16}
-              className="text-charcoal-muted absolute left-2.5 pointer-events-none"
-            />
-            <select
-              aria-label="Select language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="min-h-[40px] pl-8 pr-3 rounded-[10px] border border-borderSoft bg-canvas text-[14px] font-medium text-charcoal outline-none focus:border-teal"
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.label}
-                </option>
-              ))}
-            </select>
+          <div>
+            <p className="text-[16px] font-extrabold text-charcoal leading-tight">
+              Every Drop Counts
+            </p>
+            <p className="text-[12px] text-charcoal-subtle">Punjab · India</p>
           </div>
         </div>
 
