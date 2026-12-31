@@ -85,8 +85,9 @@ const Register = () => {
     setDemoUser({
       name: fullName.trim(),
       phone: cleanedPhone,
-      bloodGroup,
+      bloodGroup: role === 'bank' ? undefined : bloodGroup,
       city: city.trim(),
+      accountType: role === 'bank' ? 'bank' : 'member',
       isDemo: true,
     });
     toast.success('Account created (demo mode)');
@@ -139,6 +140,58 @@ const Register = () => {
       />
 
       <div className="flex-1 p-5 flex flex-col gap-5">
+        {/* Account type selector — ONLY two options: combined Donor & Recipient vs Blood Bank */}
+        <div className="flex flex-col gap-2">
+          <span className="text-[14px] font-semibold text-charcoal">Account type</span>
+          <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Account type">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === 'donor'}
+              onClick={() => {
+                setRole('donor');
+                setErrors({});
+              }}
+              className={`min-h-[64px] p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
+                role === 'donor'
+                  ? 'bg-teal-light border-teal text-charcoal shadow-sm'
+                  : 'bg-surface border-borderSoft text-charcoal-muted hover:border-teal/50'
+              }`}
+            >
+              <div className="flex items-center gap-2 font-bold text-[14px]">
+                <Icon name="drop" size={16} className={role === 'donor' ? 'text-teal' : 'text-charcoal-subtle'} />
+                <span>Donor & Recipient</span>
+              </div>
+              <p className="text-[12px] text-charcoal-subtle mt-1 leading-snug">
+                Donate or request blood
+              </p>
+            </button>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === 'bank'}
+              onClick={() => {
+                setRole('bank');
+                setErrors({});
+              }}
+              className={`min-h-[64px] p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
+                role === 'bank'
+                  ? 'bg-teal-light border-teal text-charcoal shadow-sm'
+                  : 'bg-surface border-borderSoft text-charcoal-muted hover:border-teal/50'
+              }`}
+            >
+              <div className="flex items-center gap-2 font-bold text-[14px]">
+                <Icon name="verified" size={16} className={role === 'bank' ? 'text-teal' : 'text-charcoal-subtle'} />
+                <span>Blood Bank</span>
+              </div>
+              <p className="text-[12px] text-charcoal-subtle mt-1 leading-snug">
+                Manage stock & requests
+              </p>
+            </button>
+          </div>
+        </div>
+
         {/* Mode toggle */}
         <div
           className="grid grid-cols-2 bg-surface p-1 rounded-[12px] border border-borderSoft"
@@ -186,9 +239,9 @@ const Register = () => {
 
             <Field
               id="reg-name"
-              label="Full name"
-              icon="profile"
-              placeholder="e.g. Rushi Patil"
+              label={role === 'bank' ? 'Blood bank name' : 'Full name'}
+              icon={role === 'bank' ? 'verified' : 'profile'}
+              placeholder={role === 'bank' ? 'e.g. Civil Hospital Blood Centre' : 'e.g. Rushi Patil'}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               error={errors.fullName}
@@ -267,22 +320,24 @@ const Register = () => {
               )}
             </div>
 
-            {/* Blood group chips */}
-            <div className="flex flex-col gap-2">
-              <span className="text-[14px] font-semibold text-charcoal">Blood group</span>
-              <div className="grid grid-cols-4 gap-2">
-                {BLOOD_GROUPS.map((group) => (
-                  <Chip
-                    key={group}
-                    active={bloodGroup === group}
-                    onClick={() => setBloodGroup(group)}
-                    className="px-2"
-                  >
-                    {group}
-                  </Chip>
-                ))}
+            {/* Blood group chips (for combined Donor & Recipient accounts) */}
+            {role !== 'bank' && (
+              <div className="flex flex-col gap-2">
+                <span className="text-[14px] font-semibold text-charcoal">Blood group</span>
+                <div className="grid grid-cols-4 gap-2">
+                  {BLOOD_GROUPS.map((group) => (
+                    <Chip
+                      key={group}
+                      active={bloodGroup === group}
+                      onClick={() => setBloodGroup(group)}
+                      className="px-2"
+                    >
+                      {group}
+                    </Chip>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* City/area */}
             <Field
@@ -307,9 +362,9 @@ const Register = () => {
 
             <Field
               id="email-name"
-              label="Full name"
-              icon="profile"
-              placeholder="Rushi Patil"
+              label={role === 'bank' ? 'Blood bank name' : 'Full name'}
+              icon={role === 'bank' ? 'verified' : 'profile'}
+              placeholder={role === 'bank' ? 'e.g. Civil Hospital Blood Centre' : 'Rushi Patil'}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               error={errors.fullName}
@@ -334,20 +389,13 @@ const Register = () => {
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
             />
-            <Field
-              id="email-role"
-              label="Account role"
-              as="select"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="donor">Donor</option>
-              <option value="recipient">Recipient / Family</option>
-              <option value="bank">Blood Bank</option>
-            </Field>
 
             <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting} className="mt-2">
-              {submitting ? 'Creating account...' : 'Create account'}
+              {submitting
+                ? 'Creating account...'
+                : role === 'bank'
+                ? 'Create Blood Bank account'
+                : 'Create account'}
             </Button>
           </form>
         )}
