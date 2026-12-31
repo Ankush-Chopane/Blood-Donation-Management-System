@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import Loader from '../components/Loader';
 
 /**
  * Clean mobile-first shell wrapper.
@@ -15,6 +16,7 @@ const MainLayout = ({ children }) => {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
+      <Loader />
       <main
         id="main-content"
         data-legacy-dashboard={isLegacyDashboard ? 'true' : undefined}
