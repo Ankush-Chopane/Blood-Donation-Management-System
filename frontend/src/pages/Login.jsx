@@ -1,119 +1,281 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import React, { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FaEnvelope, FaLock, FaSignInAlt } from 'react-icons/fa';
+import { useAuth } from '../hooks/useAuth';
+import { useAppState } from '../context/AppStateContext';
+import AppShell from '../components/ui/AppShell';
+import TopBar from '../components/ui/TopBar';
+import Field from '../components/ui/Field';
+import Button from '../components/ui/Button';
+import { DemoBadge } from '../components/ui/StateViews';
 
 const Login = () => {
-  const { login } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const { setDemoUser } = useAppState();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors }
-  } = useForm();
+  const [mode, setMode] = useState('otp'); // 'otp' | 'email'
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otpSent, setOtpSent] = useState(false);
+  const otpRefs = useRef([]);
 
-  const onSubmit = async (data) => {
-    setLoading(true);
-    const result = await login(data.email, data.password);
-    setLoading(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const handleOtpChange = (idx, value) => {
+    const digit = value.replace(/\D/g, '').slice(-1);
+    const next = [...otp];
+    next[idx] = digit;
+    setOtp(next);
+    if (digit && idx < 3) otpRefs.current[idx + 1]?.focus();
+  };
+
+  const handleOtpKeyDown = (idx, e) => {
+    if (e.key === 'Backspace' && !otp[idx] && idx > 0) {
+      otpRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handleSendOtp = () => {
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.length !== 10) {
+      setErrors({ phone: 'Enter a valid 10-digit mobile number' });
+      return;
+    }
+    setErrors({});
+    setOtpSent(true);
+    toast.success('Demo OTP sent — enter any 4 digits');
+    otpRefs.current[0]?.focus();
+  };
+
+  const handleOtpLogin = (e) => {
+    e.preventDefault();
+    const cleaned = phone.replace(/\D/g, '');
+    const code = otp.join('');
+    const next = {};
+    if (cleaned.length !== 10) next.phone = 'Enter a valid 10-digit phone number';
+    if (code.length !== 4) next.otp = 'Enter any 4-digit demo OTP';
+    if (Object.keys(next).length > 0) {
+      setErrors(next);
+      return;
+    }
+
+    setErrors({});
+    setDemoUser({
+      name: 'Rushi Patil',
+      phone: cleaned,
+      bloodGroup: 'O+',
+      city: 'Phagwara',
+      isDemo: true,
+    });
+    toast.success('Signed in (demo OTP)');
+    navigate('/home');
+  };
+
+  const handleEmailLogin = async (e) => {
+    e.preventDefault();
+    const next = {};
+    if (!email.includes('@')) next.email = 'Enter a valid email address';
+    if (!password) next.password = 'Enter your password';
+    if (Object.keys(next).length > 0) {
+      setErrors(next);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    const result = await login(email.trim(), password);
+    setSubmitting(false);
 
     if (result.success) {
-      toast.success('Logged in successfully!');
-      navigate('/dashboard');
+      toast.success('Logged in successfully');
+      navigate('/home');
     } else {
-      toast.error(result.error);
+      toast.error(result.error || 'Login failed');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center pt-28 pb-12 px-6 bg-darkBg text-lightGray relative">
-      <div className="absolute w-[300px] h-[300px] bg-secondary/5 rounded-full filter blur-3xl -top-12 -left-12 pointer-events-none" />
-      <div className="absolute w-[300px] h-[300px] bg-secondary/5 rounded-full filter blur-3xl -bottom-12 -right-12 pointer-events-none" />
+    <AppShell showTabBar={false} className="bg-canvas">
+      <TopBar title="Log in" showBack backTo="/" />
 
-      <div className="w-full max-w-[420px] rounded-2xl bg-darkGray/45 border border-glass-border p-8 shadow-glass backdrop-blur relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full filter blur-xl pointer-events-none" />
-        
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-block text-3xl mb-2 hover:scale-105 transition-transform">❤️</Link>
-          <h2 className="font-heading text-2xl font-bold text-white">Welcome Back</h2>
-          <p className="text-lightGray/50 text-sm mt-1">Sign in to coordinate emergency matching.</p>
+      <div className="flex-1 p-5 flex flex-col gap-5">
+        <div>
+          <h2 className="text-[24px] font-extrabold text-charcoal">Welcome back</h2>
+          <p className="text-[15px] text-charcoal-muted mt-1">
+            Sign in to track requests, raise SOS alerts, or manage donor reminders.
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <label className="font-heading text-xs font-semibold text-white uppercase tracking-wider" htmlFor="email">
-              Email Address
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaEnvelope /></span>
-              <input
-                id="email"
-                type="email"
-                placeholder="email@example.com"
-                className={`w-full py-3.5 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.95rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.email ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('email', {
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
-                    message: 'Invalid email address'
-                  }
-                })}
-              />
-            </div>
-            {errors.email && <span className="text-secondary text-xs mt-1">{errors.email.message}</span>}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="font-heading text-xs font-semibold text-white uppercase tracking-wider" htmlFor="password">
-              Password
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaLock /></span>
-              <input
-                id="password"
-                type="password"
-                placeholder="Enter password"
-                className={`w-full py-3.5 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.95rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.password ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('password', {
-                  required: 'Password is required',
-                  minLength: { value: 6, message: 'Password must be at least 6 characters' }
-                })}
-              />
-            </div>
-            {errors.password && <span className="text-secondary text-xs mt-1">{errors.password.message}</span>}
-          </div>
-
+        {/* Method toggle */}
+        <div
+          className="grid grid-cols-2 bg-white p-1 rounded-[12px] border border-borderSoft"
+          role="tablist"
+          aria-label="Login method"
+        >
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-primary to-secondary text-white font-body font-bold rounded-xl transition-all hover:shadow-[0_0_20px_rgba(239,35,60,0.4)] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+            type="button"
+            role="tab"
+            aria-selected={mode === 'otp'}
+            onClick={() => {
+              setMode('otp');
+              setErrors({});
+            }}
+            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
+              mode === 'otp' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
+            }`}
           >
-            {loading ? 'Signing in...' : <><FaSignInAlt /> Sign In</>}
+            Phone + OTP
           </button>
-        </form>
-
-        <div className="text-center mt-4 text-xs font-body">
-          <Link to="/forgot-password" className="text-lightGray/45 hover:text-secondary transition-colors">
-            Forgot Password?
-          </Link>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'email'}
+            onClick={() => {
+              setMode('email');
+              setErrors({});
+            }}
+            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
+              mode === 'email' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
+            }`}
+          >
+            Use email & password
+          </button>
         </div>
 
-        <div className="text-center mt-6 text-sm text-lightGray/50 font-body">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-secondary hover:text-white font-semibold transition-colors">
-            Register here
+        {mode === 'otp' ? (
+          <form onSubmit={handleOtpLogin} className="flex flex-col gap-4" noValidate>
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] text-charcoal-muted">Simulated local login</span>
+              <DemoBadge label="Demo OTP" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="login-phone" className="text-[14px] font-semibold text-charcoal">
+                Phone number
+              </label>
+              <div className="flex gap-2">
+                <div className="min-w-[66px] min-h-[48px] bg-white border border-borderSoft rounded-[10px] flex items-center justify-center text-[15px] font-semibold text-charcoal">
+                  +91
+                </div>
+                <input
+                  id="login-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="98765 43210"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  className={`flex-1 min-h-[48px] px-4 bg-white border rounded-[10px] text-[16px] text-charcoal outline-none ${
+                    errors.phone
+                      ? 'border-coral'
+                      : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/15'
+                  }`}
+                />
+              </div>
+              {errors.phone && (
+                <p role="alert" className="text-[13px] font-medium text-coral-dark">
+                  {errors.phone}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[14px] font-semibold text-charcoal">
+                  4-digit OTP (any 4 digits)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  className="text-[14px] font-semibold text-teal hover:underline cursor-pointer"
+                >
+                  {otpSent ? 'Resend OTP' : 'Send OTP'}
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-3">
+                {otp.map((digit, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => {
+                      otpRefs.current[idx] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    aria-label={`OTP digit ${idx + 1}`}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                    className={`h-14 text-center text-[22px] font-bold rounded-[10px] bg-white border text-charcoal outline-none ${
+                      errors.otp
+                        ? 'border-coral'
+                        : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/20'
+                    }`}
+                  />
+                ))}
+              </div>
+              {errors.otp && (
+                <p role="alert" className="text-[13px] font-medium text-coral-dark">
+                  {errors.otp}
+                </p>
+              )}
+            </div>
+
+            <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2">
+              Verify & log in
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleEmailLogin} className="flex flex-col gap-4" noValidate>
+            <p className="text-[14px] text-charcoal-muted">
+              Signs in with the live backend API (`/api/auth/login`).
+            </p>
+            <Field
+              id="login-email"
+              label="Email address"
+              type="email"
+              icon="mail"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
+            />
+            <Field
+              id="login-password"
+              label="Password"
+              type="password"
+              icon="lock"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+            />
+            <div className="flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-[14px] font-semibold text-teal hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Log in'}
+            </Button>
+          </form>
+        )}
+
+        <p className="text-center text-[15px] text-charcoal-muted mt-auto pb-4">
+          New to Every Drop Counts?{' '}
+          <Link to="/register" className="font-bold text-teal hover:underline">
+            Register
           </Link>
-        </div>
+        </p>
       </div>
-    </div>
+    </AppShell>
   );
 };
 

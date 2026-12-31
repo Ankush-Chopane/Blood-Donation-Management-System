@@ -1,243 +1,365 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import React, { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FaUser, FaEnvelope, FaLock, FaUserTag, FaUserPlus } from 'react-icons/fa';
+import { useAuth } from '../hooks/useAuth';
+import { useAppState } from '../context/AppStateContext';
+import { BLOOD_GROUPS } from '../mocks/appData';
+import AppShell from '../components/ui/AppShell';
+import TopBar from '../components/ui/TopBar';
+import Field from '../components/ui/Field';
+import Button from '../components/ui/Button';
+import Chip from '../components/ui/Chip';
+import Icon from '../components/ui/Icon';
+import { DemoBadge } from '../components/ui/StateViews';
 
 const Register = () => {
-  const { register: registerUser } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const { register: registerBackend } = useAuth();
+  const { setDemoUser } = useAppState();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    watch
-  } = useForm();
+  const [mode, setMode] = useState('otp'); // 'otp' | 'email'
+  const [step, setStep] = useState(1); // 1 or 2
 
-  const password = watch('password');
-  const selectedRole = watch('role');
+  // Demo phone + OTP form state
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otpSent, setOtpSent] = useState(false);
+  const [bloodGroup, setBloodGroup] = useState('O+');
+  const [city, setCity] = useState('Phagwara');
+  const [errors, setErrors] = useState({});
+  const otpRefs = useRef([]);
 
-  const onSubmit = async (data) => {
-    setLoading(true);
-    const result = await registerUser(data.name, data.email, data.password, data.role, undefined, data.bankDetails);
-    setLoading(false);
+  // Existing backend email/password form state
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState('donor');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleOtpChange = (idx, value) => {
+    const digit = value.replace(/\D/g, '').slice(-1);
+    const next = [...otp];
+    next[idx] = digit;
+    setOtp(next);
+    if (digit && idx < 3) {
+      otpRefs.current[idx + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (idx, e) => {
+    if (e.key === 'Backspace' && !otp[idx] && idx > 0) {
+      otpRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handleSendOtp = () => {
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.length !== 10) {
+      setErrors((prev) => ({ ...prev, phone: 'Enter a valid 10-digit mobile number' }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, phone: undefined }));
+    setOtpSent(true);
+    toast.success('Demo OTP sent — enter any 4 digits');
+    otpRefs.current[0]?.focus();
+  };
+
+  const handleOtpSubmit = (e) => {
+    e.preventDefault();
+    const nextErrors = {};
+    const cleanedPhone = phone.replace(/\D/g, '');
+    const otpCode = otp.join('');
+
+    if (!fullName.trim()) nextErrors.fullName = 'Please enter your full name';
+    if (cleanedPhone.length !== 10) nextErrors.phone = 'Enter a valid 10-digit phone number';
+    if (otpCode.length !== 4) nextErrors.otp = 'Enter a 4-digit demo OTP code';
+    if (!city.trim()) nextErrors.city = 'Enter your city or area';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setStep(2);
+    setDemoUser({
+      name: fullName.trim(),
+      phone: cleanedPhone,
+      bloodGroup,
+      city: city.trim(),
+      isDemo: true,
+    });
+    toast.success('Account created (demo mode)');
+    navigate('/home');
+  };
+
+  const handleEmailSubmit = async (e) => {
+    e.preventDefault();
+    const nextErrors = {};
+    if (!fullName.trim()) nextErrors.fullName = 'Full name is required';
+    if (!email.includes('@')) nextErrors.email = 'Enter a valid email address';
+    if (password.length < 6) nextErrors.password = 'Password must be at least 6 characters';
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    const result = await registerBackend(
+      fullName.trim(),
+      email.trim(),
+      password,
+      role,
+      phone.replace(/\D/g, '') || undefined
+    );
+    setSubmitting(false);
 
     if (result.success) {
-      toast.success('Registered successfully!');
-      navigate('/dashboard');
+      toast.success('Account created!');
+      navigate('/home');
     } else {
-      toast.error(result.error);
+      toast.error(result.error || 'Could not register. Please try again.');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center pt-28 pb-12 px-6 bg-darkBg text-lightGray relative">
-      <div className="absolute w-[300px] h-[300px] bg-secondary/5 rounded-full filter blur-3xl -top-12 -left-12 pointer-events-none" />
-      <div className="absolute w-[300px] h-[300px] bg-secondary/5 rounded-full filter blur-3xl -bottom-12 -right-12 pointer-events-none" />
+    <AppShell showTabBar={false} className="bg-canvas">
+      <TopBar
+        title="Create account"
+        showBack
+        backTo="/"
+        rightAction={
+          mode === 'otp' ? (
+            <span className="mr-3 text-[13px] font-bold text-teal bg-teal-light px-2.5 py-1 rounded-full">
+              {step}/2
+            </span>
+          ) : null
+        }
+      />
 
-      <div className="w-full max-w-[440px] rounded-2xl bg-darkGray/45 border border-glass-border p-8 shadow-glass backdrop-blur relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full filter blur-xl pointer-events-none" />
-        
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-block text-3xl mb-2 hover:scale-105 transition-transform">❤️</Link>
-          <h2 className="font-heading text-2xl font-bold text-white">Join BloodConnect</h2>
-          <p className="text-lightGray/50 text-sm mt-1">Register to connect with donors in your area.</p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form flex flex-col gap-4">
-          {/* Full Name */}
-          <div className="flex flex-col gap-1.5">
-            <label className="font-heading text-[0.7rem] font-semibold text-white uppercase tracking-wider" htmlFor="name">
-              Full Name
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaUser /></span>
-              <input
-                id="name"
-                type="text"
-                placeholder="John Doe"
-                className={`w-full py-3 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.92rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.name ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('name', { required: 'Name is required' })}
-              />
-            </div>
-            {errors.name && <span className="text-secondary text-xs">{errors.name.message}</span>}
-          </div>
-
-          {/* Email */}
-          <div className="flex flex-col gap-1.5">
-            <label className="font-heading text-[0.7rem] font-semibold text-white uppercase tracking-wider" htmlFor="email">
-              Email Address
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaEnvelope /></span>
-              <input
-                id="email"
-                type="email"
-                placeholder="email@example.com"
-                className={`w-full py-3 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.92rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.email ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('email', {
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
-                    message: 'Invalid email address'
-                  }
-                })}
-              />
-            </div>
-            {errors.email && <span className="text-secondary text-xs">{errors.email.message}</span>}
-          </div>
-
-          {/* Role */}
-          <div className="flex flex-col gap-1.5">
-            <label className="font-heading text-[0.7rem] font-semibold text-white uppercase tracking-wider" htmlFor="role">
-              Account Role
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaUserTag /></span>
-              <select
-                id="role"
-                className="w-full py-3 pl-11 pr-4 bg-[#151622] border border-glass-border rounded-xl text-white font-body text-[0.92rem] outline-none transition-all focus:border-secondary focus:bg-[#151622] focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] appearance-none cursor-pointer"
-                {...register('role', { required: 'Role is required' })}
-              >
-                <option className="text-slate-900 bg-white" value="donor">Donor (Can register donation history)</option>
-                <option className="text-slate-900 bg-white" value="recipient">Recipient (Needs emergency blood)</option>
-                <option className="text-slate-900 bg-white" value="bank">Blood Bank (Manages repository inventory)</option>
-              </select>
-            </div>
-            <p className="text-lightGray/50 text-xs mt-1">
-              Administrator accounts cannot be self-registered. Please select donor, recipient, or blood bank.
-            </p>
-            {errors.role && <span className="text-secondary text-xs">{errors.role.message}</span>}
-          </div>
-
-          {selectedRole === 'bank' && (
-            <div className="grid gap-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
-              <p className="text-xs text-amber-200">Enter your facility details so donors can find this blood bank immediately.</p>
-              <input
-                type="text"
-                placeholder="Blood bank name"
-                className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                {...register('bankDetails.name', { required: 'Blood bank name is required' })}
-              />
-              {errors.bankDetails?.name && <span className="text-secondary text-xs">{errors.bankDetails.name.message}</span>}
-              <input
-                type="text"
-                placeholder="Full facility address"
-                className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                {...register('bankDetails.address', { required: 'Facility address is required' })}
-              />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <input
-                  type="text"
-                  placeholder="City"
-                  className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                  {...register('bankDetails.city', { required: 'City is required' })}
-                />
-                <input
-                  type="text"
-                  placeholder="State"
-                  className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                  {...register('bankDetails.state', { required: 'State is required' })}
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="6-digit PIN code"
-                  className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                  {...register('bankDetails.pinCode', {
-                    required: 'PIN code is required',
-                    pattern: { value: /^[1-9][0-9]{5}$/, message: 'Enter a valid six-digit Indian PIN code' }
-                  })}
-                />
-                <input
-                  type="text"
-                  placeholder="Contact number"
-                  className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                  {...register('bankDetails.contactNumber', { required: 'Contact number is required' })}
-                />
-              </div>
-              <input
-                type="text"
-                placeholder="License ID (optional)"
-                className="w-full rounded-xl border border-glass-border bg-white/5 px-4 py-3 text-white outline-none focus:border-secondary"
-                {...register('bankDetails.licenseNumber')}
-              />
-            </div>
-          )}
-
-          {/* Password */}
-          <div className="flex flex-col gap-1.5">
-            <label className="font-heading text-[0.7rem] font-semibold text-white uppercase tracking-wider" htmlFor="password">
-              Password
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaLock /></span>
-              <input
-                id="password"
-                type="password"
-                placeholder="Min 6 characters"
-                className={`w-full py-3 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.92rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.password ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('password', {
-                  required: 'Password is required',
-                  minLength: { value: 6, message: 'Password must be at least 6 characters' }
-                })}
-              />
-            </div>
-            {errors.password && <span className="text-secondary text-xs">{errors.password.message}</span>}
-          </div>
-
-          {/* Confirm Password */}
-          <div className="flex flex-col gap-1.5">
-            <label className="font-heading text-[0.7rem] font-semibold text-white uppercase tracking-wider" htmlFor="confirmPassword">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lightGray/40"><FaLock /></span>
-              <input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm password"
-                className={`w-full py-3 pl-11 pr-4 bg-white/2 border rounded-xl text-white font-body text-[0.92rem] outline-none transition-all focus:border-secondary focus:bg-white/5 focus:shadow-[0_0_15px_rgba(239,35,60,0.15)] ${
-                  errors.confirmPassword ? 'border-primary' : 'border-glass-border'
-                }`}
-                {...register('confirmPassword', {
-                  required: 'Please confirm your password',
-                  validate: (value) => value === password || 'Passwords do not match'
-                })}
-              />
-            </div>
-            {errors.confirmPassword && <span className="text-secondary text-xs">{errors.confirmPassword.message}</span>}
-          </div>
-
+      <div className="flex-1 p-5 flex flex-col gap-5">
+        {/* Mode toggle */}
+        <div
+          className="grid grid-cols-2 bg-white p-1 rounded-[12px] border border-borderSoft"
+          role="tablist"
+          aria-label="Registration method"
+        >
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-primary to-secondary text-white font-body font-bold rounded-xl transition-all hover:shadow-[0_0_20px_rgba(239,35,60,0.4)] disabled:opacity-50 flex items-center justify-center gap-2 mt-3"
+            type="button"
+            role="tab"
+            aria-selected={mode === 'otp'}
+            onClick={() => {
+              setMode('otp');
+              setErrors({});
+            }}
+            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
+              mode === 'otp' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
+            }`}
           >
-            {loading ? 'Creating Account...' : <><FaUserPlus /> Register</>}
+            Phone + OTP
           </button>
-        </form>
-
-        <div className="text-center mt-5 text-sm text-lightGray/50 font-body">
-          Already have an account?{' '}
-          <Link to="/login" className="text-secondary hover:text-white font-semibold transition-colors">
-            Login here
-          </Link>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'email'}
+            onClick={() => {
+              setMode('email');
+              setErrors({});
+            }}
+            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
+              mode === 'email' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
+            }`}
+          >
+            Use email & password
+          </button>
         </div>
+
+        {mode === 'otp' ? (
+          <form onSubmit={handleOtpSubmit} className="flex flex-col gap-4" noValidate>
+            <div className="flex items-center justify-between">
+              <p className="text-[14px] text-charcoal-muted">
+                Quick phone signup for emergencies
+              </p>
+              <DemoBadge label="Demo OTP" />
+            </div>
+
+            <Field
+              id="reg-name"
+              label="Full name"
+              icon="profile"
+              placeholder="e.g. Rushi Patil"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              error={errors.fullName}
+            />
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="reg-phone" className="text-[14px] font-semibold text-charcoal">
+                Phone number
+              </label>
+              <div className="flex gap-2">
+                <div className="min-w-[66px] min-h-[48px] bg-white border border-borderSoft rounded-[10px] flex items-center justify-center text-[15px] font-semibold text-charcoal">
+                  +91
+                </div>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="98765 43210"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  className={`flex-1 min-h-[48px] px-4 bg-white border rounded-[10px] text-[16px] text-charcoal outline-none ${
+                    errors.phone
+                      ? 'border-coral'
+                      : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/15'
+                  }`}
+                />
+              </div>
+              {errors.phone && (
+                <p role="alert" className="text-[13px] font-medium text-coral-dark">
+                  {errors.phone}
+                </p>
+              )}
+            </div>
+
+            {/* 4-box OTP */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[14px] font-semibold text-charcoal">
+                  4-digit OTP (any 4 digits for demo)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  className="text-[14px] font-semibold text-teal hover:underline cursor-pointer"
+                >
+                  {otpSent ? 'Resend OTP' : 'Send OTP'}
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-3">
+                {otp.map((digit, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => {
+                      otpRefs.current[idx] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    aria-label={`OTP digit ${idx + 1}`}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                    className={`h-14 text-center text-[22px] font-bold rounded-[10px] bg-white border text-charcoal outline-none ${
+                      errors.otp
+                        ? 'border-coral'
+                        : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/20'
+                    }`}
+                  />
+                ))}
+              </div>
+              {errors.otp && (
+                <p role="alert" className="text-[13px] font-medium text-coral-dark">
+                  {errors.otp}
+                </p>
+              )}
+            </div>
+
+            {/* Blood group chips */}
+            <div className="flex flex-col gap-2">
+              <span className="text-[14px] font-semibold text-charcoal">Blood group</span>
+              <div className="grid grid-cols-4 gap-2">
+                {BLOOD_GROUPS.map((group) => (
+                  <Chip
+                    key={group}
+                    active={bloodGroup === group}
+                    onClick={() => setBloodGroup(group)}
+                    className="px-2"
+                  >
+                    {group}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* City/area */}
+            <Field
+              id="reg-city"
+              label="City / area"
+              icon="pin"
+              placeholder="e.g. Phagwara, Punjab"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              error={errors.city}
+            />
+
+            <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2">
+              Verify and continue
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleEmailSubmit} className="flex flex-col gap-4" noValidate>
+            <p className="text-[14px] text-charcoal-muted">
+              Uses your live Every Drop Counts backend account API.
+            </p>
+
+            <Field
+              id="email-name"
+              label="Full name"
+              icon="profile"
+              placeholder="Rushi Patil"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              error={errors.fullName}
+            />
+            <Field
+              id="email-addr"
+              label="Email address"
+              type="email"
+              icon="mail"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
+            />
+            <Field
+              id="email-pass"
+              label="Password"
+              type="password"
+              icon="lock"
+              placeholder="Minimum 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+            />
+            <Field
+              id="email-role"
+              label="Account role"
+              as="select"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              <option value="donor">Donor</option>
+              <option value="recipient">Recipient / Family</option>
+              <option value="bank">Blood Bank</option>
+            </Field>
+
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting} className="mt-2">
+              {submitting ? 'Creating account...' : 'Create account'}
+            </Button>
+          </form>
+        )}
+
+        <p className="text-center text-[15px] text-charcoal-muted mt-1 pb-4">
+          Already have an account?{' '}
+          <Link to="/login" className="font-bold text-teal hover:underline">
+            Log in
+          </Link>
+        </p>
       </div>
-    </div>
+    </AppShell>
   );
 };
 
