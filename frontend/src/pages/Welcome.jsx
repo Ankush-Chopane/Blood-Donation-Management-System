@@ -116,13 +116,6 @@ const Welcome = () => {
           <Button variant="secondary" size="lg" fullWidth onClick={() => navigate('/login')}>
             Log in
           </Button>
-          <button
-            type="button"
-            onClick={() => navigate('/home')}
-            className="min-h-[44px] text-[15px] font-semibold text-charcoal-muted hover:text-teal transition-colors cursor-pointer"
-          >
-            Continue as guest to explore →
-          </button>
         </div>
       </div>
     </AppShell>
