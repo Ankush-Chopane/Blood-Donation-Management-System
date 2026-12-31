@@ -48,7 +48,7 @@ const Drawer = ({ open, onClose }) => {
         onClick={onClose}
       />
       <div className="relative w-full max-w-[430px] h-full pointer-events-none flex">
-        <aside className="pointer-events-auto w-[300px] max-w-[82vw] h-full bg-white shadow-2xl flex flex-col">
+        <aside className="pointer-events-auto w-[300px] max-w-[82vw] h-full bg-surface shadow-2xl flex flex-col">
           <div className="p-5 bg-teal text-white flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center mb-3">

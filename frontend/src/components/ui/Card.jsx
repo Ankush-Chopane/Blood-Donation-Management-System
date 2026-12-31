@@ -17,7 +17,7 @@ const Card = ({
       <button
         type="button"
         onClick={onClick}
-        className={`w-full text-left bg-white rounded-[12px] border border-borderSoft/80 shadow-card ${padding} ${interactiveClasses} ${className}`}
+        className={`w-full text-left bg-surface rounded-[12px] border border-borderSoft/80 shadow-card ${padding} ${interactiveClasses} ${className}`}
         {...rest}
       >
         {children}
@@ -27,7 +27,7 @@ const Card = ({
 
   return (
     <div
-      className={`bg-white rounded-[12px] border border-borderSoft/80 shadow-card ${padding} ${interactiveClasses} ${className}`}
+      className={`bg-surface rounded-[12px] border border-borderSoft/80 shadow-card ${padding} ${interactiveClasses} ${className}`}
       {...rest}
     >
       {children}

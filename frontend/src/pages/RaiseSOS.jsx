@@ -62,7 +62,7 @@ const RaiseSOS = () => {
   return (
     <AppShell showTabBar={false} className="bg-canvas">
       {/* Header with close icon + step dots */}
-      <header className="sticky top-0 z-30 bg-white border-b border-borderSoft px-3 py-3 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-surface border-b border-borderSoft px-3 py-3 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigate('/home')}
@@ -164,17 +164,17 @@ const RaiseSOS = () => {
         {step === 2 && (
           <div className="flex flex-col gap-4">
             <Card padding="p-0" className="overflow-hidden">
-              <div className="h-44 bg-gradient-to-br from-[#dceef0] via-[#edf6f6] to-[#f8e6e0] relative flex items-center justify-center">
-                <svg viewBox="0 0 360 180" className="absolute inset-0 w-full h-full opacity-55" aria-hidden="true">
-                  <path d="M0 50 H360 M0 120 H360" stroke="#9db9bc" strokeWidth="2" />
-                  <path d="M90 0 V180 M220 0 V180" stroke="#9db9bc" strokeWidth="2" />
-                  <path d="M0 150 L200 70 L360 30" stroke="#ffffff" strokeWidth="6" />
+              <div className="h-44 bg-gradient-to-br from-[#0D1A2B] via-[#132238] to-[#2B171D] relative flex items-center justify-center">
+                <svg viewBox="0 0 360 180" className="absolute inset-0 w-full h-full opacity-45" aria-hidden="true">
+                  <path d="M0 50 H360 M0 120 H360" stroke="#2D425E" strokeWidth="2" />
+                  <path d="M90 0 V180 M220 0 V180" stroke="#2D425E" strokeWidth="2" />
+                  <path d="M0 150 L200 70 L360 30" stroke="#476082" strokeWidth="6" />
                 </svg>
                 <div className="relative flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-coral text-white flex items-center justify-center shadow-sos border-4 border-white">
+                  <div className="w-12 h-12 rounded-full bg-coral text-white flex items-center justify-center shadow-sos border-4 border-surface">
                     <Icon name="pin" size={22} />
                   </div>
-                  <span className="mt-2 px-3 py-1 rounded-full bg-white text-charcoal text-[13px] font-bold shadow">
+                  <span className="mt-2 px-3 py-1 rounded-full bg-surface text-charcoal text-[13px] font-bold shadow">
                     {hospital}
                   </span>
                 </div>

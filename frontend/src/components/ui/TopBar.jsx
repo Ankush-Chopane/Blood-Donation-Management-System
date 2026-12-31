@@ -20,7 +20,7 @@ const TopBar = ({
 
   return (
     <header
-      className={`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-borderSoft ${className}`}
+      className={`sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-borderSoft ${className}`}
     >
       <div className="flex items-center justify-between min-h-[58px] px-2 gap-2">
         <div className="flex items-center min-w-0 flex-1">

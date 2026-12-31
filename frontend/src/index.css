@@ -5,15 +5,15 @@
 @tailwind utilities;
 
 :root {
-  /* Every Drop Counts design tokens */
-  --color-teal: #0F8B8D;
-  --color-teal-dark: #0B6B6D;
-  --color-charcoal: #16222A;
+  /* Previous dark navy + crimson red palette */
+  --color-teal: #EF233C;
+  --color-teal-dark: #D90429;
+  --color-charcoal: #E8F0F8;
   --color-coral: #F4663B;
   --color-amber: #F5B041;
-  --color-canvas: #F6F8F8;
-  --color-surface: #FFFFFF;
-  --color-border: #DCE4E6;
+  --color-canvas: #07111F;
+  --color-surface: #111A29;
+  --color-border: #222E44;
 
   /* Legacy Dashboard CSS vars */
   --rgb-primary: 217 4 41;
@@ -26,17 +26,18 @@
 
   --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --toast-bg: #16222A;
-  --toast-text: #FFFFFF;
-  --toast-border: rgba(255, 255, 255, 0.12);
+  --toast-bg: #111A29;
+  --toast-text: #E8F0F8;
+  --toast-border: rgba(255, 255, 255, 0.14);
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
   font-family: var(--font-body);
-  background-color: var(--color-canvas);
-  color: var(--color-charcoal);
+  background-color: #040B14;
+  color: #E8F0F8;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -44,8 +45,11 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: #E9EFF0;
-  color: var(--color-charcoal);
+  background:
+    radial-gradient(circle at top left, rgba(14, 165, 233, 0.1), transparent 32%),
+    radial-gradient(circle at top right, rgba(239, 35, 60, 0.14), transparent 36%),
+    #040B14;
+  color: #E8F0F8;
   overflow-x: hidden;
 }
 
@@ -54,13 +58,24 @@ body {
 }
 
 ::selection {
-  background: rgba(15, 139, 141, 0.2);
-  color: #16222A;
+  background: rgba(239, 35, 60, 0.3);
+  color: #FFFFFF;
 }
 
 :focus-visible {
-  outline: 3px solid rgba(15, 139, 141, 0.55);
+  outline: 3px solid rgba(239, 35, 60, 0.55);
   outline-offset: 2px;
+}
+
+select,
+input,
+textarea {
+  color-scheme: dark;
+}
+
+select option {
+  color: #0F172A;
+  background-color: #FFFFFF;
 }
 
 img {
@@ -68,7 +83,6 @@ img {
   display: block;
 }
 
-/* Smooth safe-area bottom padding on mobile */
 .pb-tabbar {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
@@ -77,22 +91,20 @@ img {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(22, 34, 42, 0.18);
+  background: rgba(239, 35, 60, 0.35);
   border-radius: 9999px;
 }
 
-/* Accessibility skip link */
 .skip-link {
   position: fixed;
   left: 1rem;
@@ -100,7 +112,7 @@ img {
   z-index: 9999;
   transform: translateY(-160%);
   border-radius: 9999px;
-  background: #0F8B8D;
+  background: #EF233C;
   color: #FFFFFF;
   padding: 0.75rem 1.25rem;
   font-weight: 700;
@@ -111,11 +123,10 @@ img {
   transform: translateY(0);
 }
 
-/* Skeleton shimmer */
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background: #E2EAEB;
+  background: #1A2538;
 }
 
 .skeleton-shimmer::after {
@@ -123,7 +134,7 @@ img {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
   animation: skeleton-shimmer 1.4s infinite;
 }
 
@@ -133,17 +144,9 @@ img {
   }
 }
 
-/* Legacy Dashboard dark-input scoping so new light UI is unaffected */
 [data-legacy-dashboard='true'] {
   background-color: rgb(var(--rgb-dark-bg));
   color: rgb(var(--rgb-light-gray));
-}
-
-[data-legacy-dashboard='true'] select,
-[data-legacy-dashboard='true'] input,
-[data-legacy-dashboard='true'] textarea {
-  color: rgb(248 250 252);
-  background-color: rgba(15, 23, 42, 0.82);
 }
 
 @media (prefers-reduced-motion: reduce) {

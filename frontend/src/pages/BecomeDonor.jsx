@@ -71,7 +71,7 @@ const BecomeDonor = () => {
             onClick={toggleAvailability}
             role="switch"
             aria-checked={donorPrefs.available}
-            className="mt-1 min-h-[48px] px-4 rounded-[10px] bg-white text-charcoal flex items-center justify-between font-semibold text-[15px] cursor-pointer"
+            className="mt-1 min-h-[48px] px-4 rounded-[10px] bg-surface text-charcoal flex items-center justify-between font-semibold text-[15px] cursor-pointer"
           >
             <span>Available for urgent alerts</span>
             <span
@@ -79,7 +79,7 @@ const BecomeDonor = () => {
                 donorPrefs.available ? 'bg-teal justify-end' : 'bg-borderSoft justify-start'
               }`}
             >
-              <span className="w-6 h-6 rounded-full bg-white shadow" />
+              <span className="w-6 h-6 rounded-full bg-surface shadow" />
             </span>
           </button>
         </Card>
@@ -119,14 +119,14 @@ const BecomeDonor = () => {
                   className={`min-h-[48px] px-3 py-2 rounded-[10px] border flex items-center gap-3 text-left text-[15px] cursor-pointer transition-colors ${
                     checked
                       ? 'bg-teal-soft/70 border-teal/35 text-charcoal'
-                      : 'bg-white border-borderSoft text-charcoal-muted'
+                      : 'bg-surface border-borderSoft text-charcoal-muted'
                   }`}
                 >
                   <span
                     className={`w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 border ${
                       checked
                         ? 'bg-teal border-teal text-white'
-                        : 'bg-white border-borderSoft'
+                        : 'bg-surface border-borderSoft'
                     }`}
                   >
                     {checked && <Icon name="check" size={14} />}
@@ -156,7 +156,7 @@ const BecomeDonor = () => {
               donorPrefs.remindersEnabled ? 'bg-teal justify-end' : 'bg-borderSoft justify-start'
             }`}
           >
-            <span className="w-6 h-6 rounded-full bg-white shadow" />
+            <span className="w-6 h-6 rounded-full bg-surface shadow" />
           </button>
         </Card>
 

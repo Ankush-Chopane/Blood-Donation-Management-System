@@ -13,7 +13,7 @@ const Field = ({
   children,
   ...rest
 }) => {
-  const baseInput = `w-full min-h-[48px] bg-white text-charcoal placeholder:text-charcoal-subtle/70 border rounded-[10px] text-[16px] leading-snug outline-none transition-colors ${
+  const baseInput = `w-full min-h-[48px] bg-surface text-charcoal placeholder:text-charcoal-subtle/70 border rounded-[10px] text-[16px] leading-snug outline-none transition-colors ${
     icon ? 'pl-11 pr-4' : 'px-4'
   } ${
     error

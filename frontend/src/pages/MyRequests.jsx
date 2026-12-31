@@ -44,7 +44,7 @@ const MyRequests = () => {
                 className={`min-h-[42px] px-4 rounded-full text-[14px] font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-teal text-white border-teal'
-                    : 'bg-white text-charcoal border-borderSoft hover:border-teal/50'
+                    : 'bg-surface text-charcoal border-borderSoft hover:border-teal/50'
                 }`}
               >
                 {f}
@@ -130,7 +130,7 @@ const MyRequests = () => {
                   <button
                     type="button"
                     onClick={() => updateRequestStatus(req.id, 'Matched')}
-                    className="flex-1 min-h-[44px] rounded-[10px] bg-white border border-borderSoft text-charcoal text-[14px] font-semibold hover:border-teal cursor-pointer"
+                    className="flex-1 min-h-[44px] rounded-[10px] bg-surface border border-borderSoft text-charcoal text-[14px] font-semibold hover:border-teal cursor-pointer"
                   >
                     Mark Matched
                   </button>
@@ -139,7 +139,7 @@ const MyRequests = () => {
                   <button
                     type="button"
                     onClick={() => updateRequestStatus(req.id, 'Closed')}
-                    className="flex-1 min-h-[44px] rounded-[10px] bg-white border border-borderSoft text-charcoal text-[14px] font-semibold hover:border-teal cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    className="flex-1 min-h-[44px] rounded-[10px] bg-surface border border-borderSoft text-charcoal text-[14px] font-semibold hover:border-teal cursor-pointer inline-flex items-center justify-center gap-1.5"
                   >
                     <Icon name="check" size={16} />
                     Mark Closed

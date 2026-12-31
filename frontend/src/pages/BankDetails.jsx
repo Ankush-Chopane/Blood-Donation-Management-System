@@ -108,7 +108,7 @@ const BankDetails = () => {
             <a
               href={`tel:${bank.phone.replace(/\s+/g, '')}`}
               onClick={handleCall}
-              className="min-h-[50px] px-4 rounded-[10px] bg-white border border-borderSoft text-charcoal font-semibold text-[16px] flex items-center justify-center gap-2 hover:border-teal hover:text-teal transition-colors"
+              className="min-h-[50px] px-4 rounded-[10px] bg-surface border border-borderSoft text-charcoal font-semibold text-[16px] flex items-center justify-center gap-2 hover:border-teal hover:text-teal transition-colors"
             >
               <Icon name="call" size={18} />
               Call

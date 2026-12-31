@@ -47,7 +47,7 @@ export const DEMO_BANKS = [
       'AB+': 7,
       'AB-': 1,
     },
-    imageTone: 'from-teal-dark via-teal to-[#28a8aa]',
+    imageTone: 'from-[#D90429] via-[#EF233C] to-[#7F1D1D]',
     isMock: true,
   },
   {
@@ -74,7 +74,7 @@ export const DEMO_BANKS = [
       'AB+': 4,
       'AB-': 2,
     },
-    imageTone: 'from-[#16222A] via-[#243b4a] to-teal',
+    imageTone: 'from-[#111A29] via-[#222E44] to-[#D90429]',
     isMock: true,
   },
   {
@@ -101,7 +101,7 @@ export const DEMO_BANKS = [
       'AB+': 9,
       'AB-': 3,
     },
-    imageTone: 'from-[#0B6B6D] via-[#136f73] to-[#2e8b8e]',
+    imageTone: 'from-[#8D0801] via-[#D90429] to-[#EF233C]',
     isMock: true,
   },
   {
@@ -128,7 +128,7 @@ export const DEMO_BANKS = [
       'AB+': 5,
       'AB-': 0,
     },
-    imageTone: 'from-[#1e3540] via-teal-dark to-teal',
+    imageTone: 'from-[#1A2538] via-[#7F1D1D] to-[#EF233C]',
     isMock: true,
   },
 ];
@@ -238,7 +238,7 @@ export const DEMO_CAMPS = [
     spotsLeft: 42,
     verified: true,
     registered: false,
-    imageTone: 'from-teal-dark via-teal to-[#36b3b5]',
+    imageTone: 'from-[#D90429] via-[#EF233C] to-[#991B1B]',
   },
   {
     id: 'camp-2',
@@ -251,7 +251,7 @@ export const DEMO_CAMPS = [
     spotsLeft: 28,
     verified: true,
     registered: false,
-    imageTone: 'from-[#16222A] via-[#2b4252] to-teal',
+    imageTone: 'from-[#111A29] via-[#26354D] to-[#D90429]',
   },
   {
     id: 'camp-3',
@@ -264,7 +264,7 @@ export const DEMO_CAMPS = [
     spotsLeft: 55,
     verified: true,
     registered: false,
-    imageTone: 'from-[#0B6B6D] via-[#1c7c80] to-amber',
+    imageTone: 'from-[#7F1D1D] via-[#D90429] to-[#F5B041]',
   },
 ];
 

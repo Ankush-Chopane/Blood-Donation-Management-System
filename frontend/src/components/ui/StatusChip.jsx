@@ -1,9 +1,9 @@
 import React from 'react';
 
 const STATUS_STYLES = {
-  Open: 'bg-amber-light text-[#8A5A00] border-amber/50',
+  Open: 'bg-amber-light text-amber border-amber/50',
   Matched: 'bg-teal-light text-teal-dark border-teal/30',
-  Closed: 'bg-[#EEF2F3] text-charcoal-muted border-borderSoft',
+  Closed: 'bg-borderSoft text-charcoal-muted border-borderSoft',
 };
 
 /**

@@ -11,7 +11,7 @@ const Welcome = () => {
   const { language, setLanguage } = useAppState();
 
   return (
-    <AppShell showTabBar={false} className="bg-white">
+    <AppShell showTabBar={false} className="bg-surface">
       <div className="flex-1 flex flex-col justify-between px-6 pt-8 pb-8">
         {/* Top bar with logo + language picker */}
         <div className="flex items-center justify-between gap-2">
@@ -57,12 +57,12 @@ const Welcome = () => {
               role="img"
               aria-label="Illustration connecting verified blood donors and nearby hospitals"
             >
-              <circle cx="130" cy="95" r="72" fill="#E6F4F4" />
-              <circle cx="130" cy="95" r="52" fill="#FFFFFF" stroke="#0F8B8D" strokeWidth="2" strokeDasharray="6 6" />
+              <circle cx="130" cy="95" r="72" fill="#2E1622" />
+              <circle cx="130" cy="95" r="52" fill="#111A29" stroke="#EF233C" strokeWidth="2" strokeDasharray="6 6" />
               {/* Center blood drop */}
               <path
                 d="M130 50 C130 50 98 86 98 108 A32 32 0 0 0 162 108 C162 86 130 50 130 50Z"
-                fill="#0F8B8D"
+                fill="#EF233C"
               />
               <path
                 d="M118 112 A14 14 0 0 0 132 126"
@@ -72,17 +72,17 @@ const Welcome = () => {
                 strokeLinecap="round"
               />
               {/* Left donor node */}
-              <circle cx="48" cy="68" r="20" fill="#FFFFFF" stroke="#0F8B8D" strokeWidth="2.5" />
-              <path d="M40 68 L45 73 L56 62" fill="none" stroke="#0F8B8D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="48" cy="68" r="20" fill="#111A29" stroke="#EF233C" strokeWidth="2.5" />
+              <path d="M40 68 L45 73 L56 62" fill="none" stroke="#EF233C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               {/* Right bank node */}
-              <circle cx="212" cy="68" r="20" fill="#FFFFFF" stroke="#16222A" strokeWidth="2.5" />
-              <path d="M212 60 V76 M204 68 H220" stroke="#16222A" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="212" cy="68" r="20" fill="#111A29" stroke="#E8F0F8" strokeWidth="2.5" />
+              <path d="M212 60 V76 M204 68 H220" stroke="#E8F0F8" strokeWidth="2.5" strokeLinecap="round" />
               {/* Bottom SOS pulse node */}
               <circle cx="198" cy="144" r="18" fill="#F4663B" />
               <path d="M198 136 V146 M198 151 V152" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
               {/* Connecting lines */}
-              <line x1="68" y1="76" x2="96" y2="90" stroke="#0F8B8D" strokeWidth="2" />
-              <line x1="192" y1="76" x2="164" y2="90" stroke="#16222A" strokeWidth="2" />
+              <line x1="68" y1="76" x2="96" y2="90" stroke="#EF233C" strokeWidth="2" />
+              <line x1="192" y1="76" x2="164" y2="90" stroke="#E8F0F8" strokeWidth="2" />
               <line x1="181" y1="138" x2="156" y2="124" stroke="#F4663B" strokeWidth="2" strokeDasharray="4 4" />
             </svg>
           </div>

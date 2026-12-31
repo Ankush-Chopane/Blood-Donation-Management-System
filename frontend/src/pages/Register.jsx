@@ -141,7 +141,7 @@ const Register = () => {
       <div className="flex-1 p-5 flex flex-col gap-5">
         {/* Mode toggle */}
         <div
-          className="grid grid-cols-2 bg-white p-1 rounded-[12px] border border-borderSoft"
+          className="grid grid-cols-2 bg-surface p-1 rounded-[12px] border border-borderSoft"
           role="tablist"
           aria-label="Registration method"
         >
@@ -199,7 +199,7 @@ const Register = () => {
                 Phone number
               </label>
               <div className="flex gap-2">
-                <div className="min-w-[66px] min-h-[48px] bg-white border border-borderSoft rounded-[10px] flex items-center justify-center text-[15px] font-semibold text-charcoal">
+                <div className="min-w-[66px] min-h-[48px] bg-surface border border-borderSoft rounded-[10px] flex items-center justify-center text-[15px] font-semibold text-charcoal">
                   +91
                 </div>
                 <input
@@ -210,7 +210,7 @@ const Register = () => {
                   placeholder="98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  className={`flex-1 min-h-[48px] px-4 bg-white border rounded-[10px] text-[16px] text-charcoal outline-none ${
+                  className={`flex-1 min-h-[48px] px-4 bg-surface border rounded-[10px] text-[16px] text-charcoal outline-none ${
                     errors.phone
                       ? 'border-coral'
                       : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/15'
@@ -252,7 +252,7 @@ const Register = () => {
                     value={digit}
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                    className={`h-14 text-center text-[22px] font-bold rounded-[10px] bg-white border text-charcoal outline-none ${
+                    className={`h-14 text-center text-[22px] font-bold rounded-[10px] bg-surface border text-charcoal outline-none ${
                       errors.otp
                         ? 'border-coral'
                         : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/20'

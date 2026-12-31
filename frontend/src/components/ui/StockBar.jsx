@@ -24,7 +24,7 @@ const StockBar = ({ group, units = 0, maxUnits = 24, highlighted = false }) => {
       >
         {group}
       </span>
-      <div className="flex-1 h-2.5 bg-[#EAF0F1] rounded-full overflow-hidden">
+      <div className="flex-1 h-2.5 bg-borderSoft rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-300 ${barColor}`}
           style={{ width: `${pct}%` }}
@@ -32,7 +32,7 @@ const StockBar = ({ group, units = 0, maxUnits = 24, highlighted = false }) => {
       </div>
       <span
         className={`w-16 text-right text-[14px] font-semibold tabular-nums ${
-          isEmpty ? 'text-charcoal-subtle' : isLow ? 'text-[#8A5A00]' : 'text-charcoal'
+          isEmpty ? 'text-charcoal-subtle' : isLow ? 'text-amber' : 'text-charcoal'
         }`}
       >
         {units} {units === 1 ? 'unit' : 'units'}

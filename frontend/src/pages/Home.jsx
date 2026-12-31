@@ -81,7 +81,7 @@ const Home = () => {
             onChange={(e) => setQuickQuery(e.target.value)}
             placeholder="Blood group, city..."
             aria-label="Search blood group or city"
-            className="w-full min-h-[52px] pl-12 pr-4 rounded-[12px] bg-white border border-borderSoft shadow-card text-[16px] text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:ring-2 focus:ring-teal/15 outline-none"
+            className="w-full min-h-[52px] pl-12 pr-4 rounded-[12px] bg-surface border border-borderSoft shadow-card text-[16px] text-charcoal placeholder:text-charcoal-subtle focus:border-teal focus:ring-2 focus:ring-teal/15 outline-none"
           />
         </form>
 
@@ -219,7 +219,7 @@ const Home = () => {
         <button
           type="button"
           onClick={() => navigate('/verification')}
-          className="w-full min-h-[48px] px-4 rounded-[12px] bg-white border border-borderSoft flex items-center justify-between text-[14px] font-semibold text-charcoal hover:border-teal/50 cursor-pointer"
+          className="w-full min-h-[48px] px-4 rounded-[12px] bg-surface border border-borderSoft flex items-center justify-between text-[14px] font-semibold text-charcoal hover:border-teal/50 cursor-pointer"
         >
           <span className="inline-flex items-center gap-2 text-teal-dark">
             <Icon name="verified" size={18} />

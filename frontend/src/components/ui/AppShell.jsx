@@ -7,7 +7,7 @@ import TabBar from './TabBar';
  */
 const AppShell = ({ children, showTabBar = true, className = '' }) => {
   return (
-    <div className="min-h-screen w-full bg-[#E9EFF0] flex justify-center">
+    <div className="min-h-screen w-full bg-[#040B14] flex justify-center">
       <div
         className={`relative w-full max-w-[430px] min-h-screen bg-canvas flex flex-col md:shadow-[0_0_40px_rgba(22,34,42,0.12)] ${
           showTabBar ? 'pb-tabbar' : ''

@@ -148,7 +148,7 @@ const FindResults = () => {
       />
 
       {/* Search summary pill + clearly highlighted local tabs */}
-      <div className="bg-white border-b border-borderSoft px-4 pt-3 pb-0">
+      <div className="bg-surface border-b border-borderSoft px-4 pt-3 pb-0">
         <div className="flex items-center justify-between gap-2 mb-3">
           <p className="text-[14px] text-charcoal-muted truncate">
             <strong className="text-charcoal">{selectedGroup}</strong> · {neededUnits}{' '}
@@ -265,8 +265,8 @@ const FindResults = () => {
                               groupUnits >= neededUnits
                                 ? 'bg-teal-light text-teal-dark'
                                 : groupUnits > 0
-                                ? 'bg-amber-light text-[#8A5A00]'
-                                : 'bg-[#EEF2F3] text-charcoal-subtle'
+                                ? 'bg-amber-light text-amber'
+                                : 'bg-borderSoft text-charcoal-subtle'
                             }`}
                           >
                             {groupUnits} units of {selectedGroup}
@@ -378,17 +378,17 @@ const FindResults = () => {
         {/* Tab 3: Map (secondary tab, NOT map-first) */}
         {activeTab === 'map' && (
           <Card padding="p-0" className="overflow-hidden">
-            <div className="relative h-[300px] bg-gradient-to-br from-[#dceef0] via-[#edf6f6] to-[#d9e9ea]">
+            <div className="relative h-[300px] bg-gradient-to-br from-[#0D1A2B] via-[#132238] to-[#261420]">
               {/* Subtle street grid */}
               <svg
                 viewBox="0 0 360 300"
-                className="w-full h-full opacity-55"
+                className="w-full h-full opacity-45"
                 aria-hidden="true"
               >
-                <path d="M0 70 H360 M0 150 H360 M0 230 H360" stroke="#9db9bc" strokeWidth="2" />
-                <path d="M80 0 V300 M180 0 V300 M280 0 V300" stroke="#9db9bc" strokeWidth="2" />
-                <path d="M0 240 L190 140 L360 55" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" />
-                <path d="M55 0 L175 180 L250 300" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
+                <path d="M0 70 H360 M0 150 H360 M0 230 H360" stroke="#2D425E" strokeWidth="2" />
+                <path d="M80 0 V300 M180 0 V300 M280 0 V300" stroke="#2D425E" strokeWidth="2" />
+                <path d="M0 240 L190 140 L360 55" stroke="#476082" strokeWidth="7" strokeLinecap="round" />
+                <path d="M55 0 L175 180 L250 300" stroke="#364D6B" strokeWidth="5" strokeLinecap="round" />
               </svg>
 
               {/* Pins */}
@@ -416,7 +416,7 @@ const FindResults = () => {
                 );
               })}
 
-              <div className="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur rounded-[10px] p-3 border border-borderSoft shadow-sm flex items-center justify-between gap-2">
+              <div className="absolute bottom-3 left-3 right-3 bg-surface/95 backdrop-blur rounded-[10px] p-3 border border-borderSoft shadow-sm flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[14px] font-bold text-charcoal truncate">
                     {filteredBanks.length} blood banks near {searchFilters.location}

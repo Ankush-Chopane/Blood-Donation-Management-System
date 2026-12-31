@@ -23,7 +23,7 @@ const Chip = ({
       className={`inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 rounded-[10px] border text-[15px] font-semibold transition-all duration-150 cursor-pointer ${
         active
           ? activeStyles[tone] || activeStyles.teal
-          : 'bg-white text-charcoal border-borderSoft hover:border-teal/60 hover:bg-teal-soft/50'
+          : 'bg-surface text-charcoal border-borderSoft hover:border-teal/60 hover:bg-teal-soft/50'
       } ${className}`}
       {...rest}
     >

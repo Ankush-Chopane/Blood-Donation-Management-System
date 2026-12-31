@@ -68,7 +68,7 @@ const Notifications = () => {
                   n.type === 'sos'
                     ? 'bg-coral-light text-coral'
                     : n.type === 'reminder'
-                    ? 'bg-amber-light text-[#8A5A00]'
+                    ? 'bg-amber-light text-amber'
                     : 'bg-teal-light text-teal-dark'
                 }`}
               >

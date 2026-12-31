@@ -125,7 +125,7 @@ const Profile = () => {
         <button
           type="button"
           onClick={() => navigate('/dashboard')}
-          className="w-full min-h-[50px] px-4 rounded-[12px] bg-white border border-borderSoft text-[15px] font-semibold text-charcoal-muted flex items-center justify-between hover:border-teal/40 cursor-pointer"
+          className="w-full min-h-[50px] px-4 rounded-[12px] bg-surface border border-borderSoft text-[15px] font-semibold text-charcoal-muted flex items-center justify-between hover:border-teal/40 cursor-pointer"
         >
           <span>Open Staff / Bank Dashboard</span>
           <Icon name="forward" size={18} />

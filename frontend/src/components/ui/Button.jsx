@@ -4,9 +4,9 @@ const VARIANTS = {
   primary:
     'bg-teal text-white hover:bg-teal-dark active:scale-[0.99] shadow-sm disabled:bg-teal/40',
   secondary:
-    'bg-white text-teal border border-teal hover:bg-teal-soft active:scale-[0.99] disabled:opacity-50',
+    'bg-surface text-teal border border-teal hover:bg-teal-soft active:scale-[0.99] disabled:opacity-50',
   outline:
-    'bg-white text-charcoal border border-borderSoft hover:border-teal hover:text-teal active:scale-[0.99]',
+    'bg-surface text-charcoal border border-borderSoft hover:border-teal hover:text-teal active:scale-[0.99]',
   ghost:
     'bg-transparent text-charcoal hover:bg-charcoal/5 active:scale-[0.99]',
   sos:

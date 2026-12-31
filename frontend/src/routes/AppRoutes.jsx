@@ -60,7 +60,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 };
 
 const RouteFallback = () => (
-  <div className="min-h-screen w-full bg-[#E9EFF0] flex justify-center">
+  <div className="min-h-screen w-full bg-[#040B14] flex justify-center">
     <div className="w-full max-w-[430px] min-h-screen bg-canvas p-5 flex flex-col gap-3">
       <div className="h-12 w-full rounded-[10px] skeleton-shimmer" />
       <div className="h-32 w-full rounded-[12px] skeleton-shimmer" />

@@ -20,7 +20,7 @@ const TabBar = () => {
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-borderSoft shadow-tabbar z-40 safe-bottom"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-surface border-t border-borderSoft shadow-tabbar z-40 safe-bottom"
     >
       <div className="grid grid-cols-5 items-end h-[68px] px-1">
         {TAB_ITEMS.map((item) => {
@@ -33,7 +33,7 @@ const TabBar = () => {
                   type="button"
                   onClick={() => navigate(item.to)}
                   aria-label="Raise Emergency SOS"
-                  className="-mt-6 w-14 h-14 rounded-full bg-coral text-white flex flex-col items-center justify-center shadow-sos border-4 border-white hover:bg-coral-dark active:scale-95 transition-all cursor-pointer"
+                  className="-mt-6 w-14 h-14 rounded-full bg-coral text-white flex flex-col items-center justify-center shadow-sos border-4 border-surface hover:bg-coral-dark active:scale-95 transition-all cursor-pointer"
                 >
                   <Icon name="sos" size={22} />
                 </button>

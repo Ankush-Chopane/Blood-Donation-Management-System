@@ -11,7 +11,7 @@ export const UnitsStepper = ({ value, onChange, min = 1, max = 10, id }) => {
   return (
     <div
       id={id}
-      className="inline-flex items-center bg-white border border-borderSoft rounded-[10px] overflow-hidden"
+      className="inline-flex items-center bg-surface border border-borderSoft rounded-[10px] overflow-hidden"
       role="group"
       aria-label="Number of units"
     >

@@ -3,7 +3,7 @@ import Icon from './Icon';
 import Button from './Button';
 
 export const DemoBadge = ({ label = 'Demo data' }) => (
-  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-amber-light text-[#8A5A00] border border-amber/40">
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-amber-light text-amber border border-amber/40">
     <Icon name="info" size={12} />
     {label}
   </span>
@@ -25,7 +25,7 @@ export const LoadingList = ({ count = 3 }) => (
     {Array.from({ length: count }, (_, idx) => (
       <div
         key={idx}
-        className="bg-white rounded-[12px] border border-borderSoft p-4 flex gap-3 items-center"
+        className="bg-surface rounded-[12px] border border-borderSoft p-4 flex gap-3 items-center"
       >
         <div className="w-14 h-14 rounded-[10px] skeleton-shimmer shrink-0" />
         <div className="flex-1 flex flex-col gap-2">
@@ -45,7 +45,7 @@ export const EmptyState = ({
   actionVariant = 'sos',
   onAction,
 }) => (
-  <div className="bg-white rounded-[12px] border border-dashed border-borderSoft p-6 text-center flex flex-col items-center gap-3">
+  <div className="bg-surface rounded-[12px] border border-dashed border-borderSoft p-6 text-center flex flex-col items-center gap-3">
     <div className="w-12 h-12 rounded-full bg-canvas flex items-center justify-center text-charcoal-muted">
       <Icon name={icon} size={24} />
     </div>
