@@ -12,38 +12,55 @@ import Chip from '../components/ui/Chip';
 import Icon from '../components/ui/Icon';
 import { DemoBadge } from '../components/ui/StateViews';
 
+const GoogleMark = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+    />
+  </svg>
+);
+
 const Register = () => {
   const navigate = useNavigate();
   const { register: registerBackend } = useAuth();
   const { setDemoUser } = useAppState();
 
-  const [mode, setMode] = useState('otp'); // 'otp' | 'email'
-  const [step, setStep] = useState(1); // 1 or 2
-
-  // Demo phone + OTP form state
+  const [role, setRole] = useState('donor'); // ONLY 2 options: 'donor' (Donor & Recipient) | 'bank' (Blood Bank)
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [identifier, setIdentifier] = useState(''); // Phone OR Email in one input
   const [otp, setOtp] = useState(['', '', '', '']);
   const [otpSent, setOtpSent] = useState(false);
+  const [password, setPassword] = useState('');
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [city, setCity] = useState('Phagwara');
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const otpRefs = useRef([]);
 
-  // Existing backend email/password form state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('donor');
-  const [submitting, setSubmitting] = useState(false);
+  const trimmed = identifier.trim();
+  const isEmailMode = trimmed.includes('@') || /[a-zA-Z]/.test(trimmed);
+  const phoneDigits = trimmed.replace(/\D/g, '');
+  const isPhoneMode = trimmed.length > 0 && !isEmailMode;
 
   const handleOtpChange = (idx, value) => {
     const digit = value.replace(/\D/g, '').slice(-1);
     const next = [...otp];
     next[idx] = digit;
     setOtp(next);
-    if (digit && idx < 3) {
-      otpRefs.current[idx + 1]?.focus();
-    }
+    if (digit && idx < 3) otpRefs.current[idx + 1]?.focus();
   };
 
   const handleOtpKeyDown = (idx, e) => {
@@ -53,26 +70,74 @@ const Register = () => {
   };
 
   const handleSendOtp = () => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) {
-      setErrors((prev) => ({ ...prev, phone: 'Enter a valid 10-digit mobile number' }));
+    if (phoneDigits.length !== 10) {
+      setErrors((prev) => ({ ...prev, identifier: 'Enter a valid 10-digit mobile number' }));
       return;
     }
-    setErrors((prev) => ({ ...prev, phone: undefined }));
+    setErrors((prev) => ({ ...prev, identifier: undefined }));
     setOtpSent(true);
     toast.success('Demo OTP sent — enter any 4 digits');
     otpRefs.current[0]?.focus();
   };
 
-  const handleOtpSubmit = (e) => {
+  const handleGoogleContinue = () => {
+    setDemoUser({
+      name: fullName.trim() || (role === 'bank' ? 'Demo Blood Bank' : 'Rushi Patil'),
+      phone: '9876543210',
+      bloodGroup: role === 'bank' ? undefined : bloodGroup,
+      city: city.trim() || 'Phagwara',
+      accountType: role === 'bank' ? 'bank' : 'member',
+      isDemo: true,
+    });
+    toast.success('Account ready with Google (demo)');
+    navigate('/home');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
-    const cleanedPhone = phone.replace(/\D/g, '');
-    const otpCode = otp.join('');
+    if (!fullName.trim()) {
+      nextErrors.fullName =
+        role === 'bank' ? 'Please enter the blood bank name' : 'Please enter your full name';
+    }
+    if (!trimmed) {
+      nextErrors.identifier = 'Enter your 10-digit phone number or email';
+    }
 
-    if (!fullName.trim()) nextErrors.fullName = 'Please enter your full name';
-    if (cleanedPhone.length !== 10) nextErrors.phone = 'Enter a valid 10-digit phone number';
-    if (otpCode.length !== 4) nextErrors.otp = 'Enter a 4-digit demo OTP code';
+    if (isEmailMode) {
+      if (!trimmed.includes('@')) nextErrors.identifier = 'Enter a valid email address';
+      if (password.length < 6) nextErrors.password = 'Password must be at least 6 characters';
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        return;
+      }
+
+      setErrors({});
+      setSubmitting(true);
+      const result = await registerBackend(
+        fullName.trim(),
+        trimmed,
+        password,
+        role
+      );
+      setSubmitting(false);
+
+      if (result.success) {
+        toast.success('Account created!');
+        navigate('/home');
+      } else {
+        toast.error(result.error || 'Could not register. Please try again.');
+      }
+      return;
+    }
+
+    // Phone + Demo OTP mode
+    if (trimmed && phoneDigits.length !== 10) {
+      nextErrors.identifier = 'Enter a valid 10-digit phone number';
+    }
+    if (isPhoneMode && otp.join('').length !== 4) {
+      nextErrors.otp = 'Enter any 4-digit demo OTP';
+    }
     if (!city.trim()) nextErrors.city = 'Enter your city or area';
 
     if (Object.keys(nextErrors).length > 0) {
@@ -81,10 +146,9 @@ const Register = () => {
     }
 
     setErrors({});
-    setStep(2);
     setDemoUser({
       name: fullName.trim(),
-      phone: cleanedPhone,
+      phone: phoneDigits,
       bloodGroup: role === 'bank' ? undefined : bloodGroup,
       city: city.trim(),
       accountType: role === 'bank' ? 'bank' : 'member',
@@ -94,36 +158,6 @@ const Register = () => {
     navigate('/home');
   };
 
-  const handleEmailSubmit = async (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (!fullName.trim()) nextErrors.fullName = 'Full name is required';
-    if (!email.includes('@')) nextErrors.email = 'Enter a valid email address';
-    if (password.length < 6) nextErrors.password = 'Password must be at least 6 characters';
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
-    setSubmitting(true);
-    const result = await registerBackend(
-      fullName.trim(),
-      email.trim(),
-      password,
-      role,
-      phone.replace(/\D/g, '') || undefined
-    );
-    setSubmitting(false);
-
-    if (result.success) {
-      toast.success('Account created!');
-      navigate('/home');
-    } else {
-      toast.error(result.error || 'Could not register. Please try again.');
-    }
-  };
-
   return (
     <AppShell showTabBar={false} className="bg-canvas">
       <TopBar
@@ -131,11 +165,9 @@ const Register = () => {
         showBack
         backTo="/"
         rightAction={
-          mode === 'otp' ? (
-            <span className="mr-3 text-[13px] font-bold text-teal bg-teal-light px-2.5 py-1 rounded-full">
-              {step}/2
-            </span>
-          ) : null
+          <span className="mr-3 text-[13px] font-bold text-teal bg-teal-light px-2.5 py-1 rounded-full">
+            1/2
+          </span>
         }
       />
 
@@ -159,7 +191,11 @@ const Register = () => {
               }`}
             >
               <div className="flex items-center gap-2 font-bold text-[14px]">
-                <Icon name="drop" size={16} className={role === 'donor' ? 'text-teal' : 'text-charcoal-subtle'} />
+                <Icon
+                  name="drop"
+                  size={16}
+                  className={role === 'donor' ? 'text-teal' : 'text-charcoal-subtle'}
+                />
                 <span>Donor & Recipient</span>
               </div>
               <p className="text-[12px] text-charcoal-subtle mt-1 leading-snug">
@@ -182,7 +218,11 @@ const Register = () => {
               }`}
             >
               <div className="flex items-center gap-2 font-bold text-[14px]">
-                <Icon name="verified" size={16} className={role === 'bank' ? 'text-teal' : 'text-charcoal-subtle'} />
+                <Icon
+                  name="verified"
+                  size={16}
+                  className={role === 'bank' ? 'text-teal' : 'text-charcoal-subtle'}
+                />
                 <span>Blood Bank</span>
               </div>
               <p className="text-[12px] text-charcoal-subtle mt-1 leading-snug">
@@ -192,97 +232,44 @@ const Register = () => {
           </div>
         </div>
 
-        {/* Mode toggle */}
-        <div
-          className="grid grid-cols-2 bg-surface p-1 rounded-[12px] border border-borderSoft"
-          role="tablist"
-          aria-label="Registration method"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'otp'}
-            onClick={() => {
-              setMode('otp');
-              setErrors({});
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+          <Field
+            id="reg-name"
+            label={role === 'bank' ? 'Blood bank name' : 'Full name'}
+            icon={role === 'bank' ? 'verified' : 'profile'}
+            placeholder={role === 'bank' ? 'e.g. Civil Hospital Blood Centre' : 'e.g. Rushi Patil'}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            error={errors.fullName}
+          />
+
+          <Field
+            id="reg-identifier"
+            label="Phone number or email"
+            icon={isEmailMode ? 'mail' : 'call'}
+            type={isEmailMode ? 'email' : 'text'}
+            placeholder="9876543210 or you@example.com"
+            value={identifier}
+            onChange={(e) => {
+              setIdentifier(e.target.value);
+              if (errors.identifier) setErrors((prev) => ({ ...prev, identifier: undefined }));
             }}
-            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
-              mode === 'otp' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
-            }`}
-          >
-            Phone + OTP
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'email'}
-            onClick={() => {
-              setMode('email');
-              setErrors({});
-            }}
-            className={`min-h-[44px] rounded-[9px] text-[14px] font-semibold transition-colors cursor-pointer ${
-              mode === 'email' ? 'bg-teal text-white' : 'text-charcoal-muted hover:text-charcoal'
-            }`}
-          >
-            Use email & password
-          </button>
-        </div>
+            error={errors.identifier}
+            helper={
+              !isPhoneMode && !isEmailMode
+                ? 'Phone uses a 4-digit demo OTP · Email creates a live backend account'
+                : undefined
+            }
+          />
 
-        {mode === 'otp' ? (
-          <form onSubmit={handleOtpSubmit} className="flex flex-col gap-4" noValidate>
-            <div className="flex items-center justify-between">
-              <p className="text-[14px] text-charcoal-muted">
-                Quick phone signup for emergencies
-              </p>
-              <DemoBadge label="Demo OTP" />
-            </div>
-
-            <Field
-              id="reg-name"
-              label={role === 'bank' ? 'Blood bank name' : 'Full name'}
-              icon={role === 'bank' ? 'verified' : 'profile'}
-              placeholder={role === 'bank' ? 'e.g. Civil Hospital Blood Centre' : 'e.g. Rushi Patil'}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              error={errors.fullName}
-            />
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="reg-phone" className="text-[14px] font-semibold text-charcoal">
-                Phone number
-              </label>
-              <div className="flex gap-2">
-                <div className="min-w-[66px] min-h-[48px] bg-surface border border-borderSoft rounded-[10px] flex items-center justify-center text-[15px] font-semibold text-charcoal">
-                  +91
-                </div>
-                <input
-                  id="reg-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="98765 43210"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  className={`flex-1 min-h-[48px] px-4 bg-surface border rounded-[10px] text-[16px] text-charcoal outline-none ${
-                    errors.phone
-                      ? 'border-coral'
-                      : 'border-borderSoft focus:border-teal focus:ring-2 focus:ring-teal/15'
-                  }`}
-                />
-              </div>
-              {errors.phone && (
-                <p role="alert" className="text-[13px] font-medium text-coral-dark">
-                  {errors.phone}
-                </p>
-              )}
-            </div>
-
-            {/* 4-box OTP */}
+          {/* Auto-show OTP when typing a phone number */}
+          {isPhoneMode && (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold text-charcoal">
-                  4-digit OTP (any 4 digits for demo)
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[14px] font-semibold text-charcoal">4-digit OTP</span>
+                  <DemoBadge label="Demo OTP" />
+                </div>
                 <button
                   type="button"
                   onClick={handleSendOtp}
@@ -319,27 +306,43 @@ const Register = () => {
                 </p>
               )}
             </div>
+          )}
 
-            {/* Blood group chips (for combined Donor & Recipient accounts) */}
-            {role !== 'bank' && (
-              <div className="flex flex-col gap-2">
-                <span className="text-[14px] font-semibold text-charcoal">Blood group</span>
-                <div className="grid grid-cols-4 gap-2">
-                  {BLOOD_GROUPS.map((group) => (
-                    <Chip
-                      key={group}
-                      active={bloodGroup === group}
-                      onClick={() => setBloodGroup(group)}
-                      className="px-2"
-                    >
-                      {group}
-                    </Chip>
-                  ))}
-                </div>
+          {/* Auto-show Password when typing an email */}
+          {isEmailMode && (
+            <Field
+              id="reg-password"
+              label="Password"
+              type="password"
+              icon="lock"
+              placeholder="Minimum 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+            />
+          )}
+
+          {/* Blood group chips (for combined Donor & Recipient accounts) */}
+          {role !== 'bank' && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[14px] font-semibold text-charcoal">Blood group</span>
+              <div className="grid grid-cols-4 gap-2">
+                {BLOOD_GROUPS.map((group) => (
+                  <Chip
+                    key={group}
+                    active={bloodGroup === group}
+                    onClick={() => setBloodGroup(group)}
+                    className="px-2"
+                  >
+                    {group}
+                  </Chip>
+                ))}
               </div>
-            )}
+            </div>
+          )}
 
-            {/* City/area */}
+          {/* City/area */}
+          {!isEmailMode && (
             <Field
               id="reg-city"
               label="City / area"
@@ -349,56 +352,38 @@ const Register = () => {
               onChange={(e) => setCity(e.target.value)}
               error={errors.city}
             />
+          )}
 
-            <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2">
-              Verify and continue
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleEmailSubmit} className="flex flex-col gap-4" noValidate>
-            <p className="text-[14px] text-charcoal-muted">
-              Uses your live Every Drop Counts backend account API.
-            </p>
+          <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting} className="mt-1">
+            {submitting
+              ? 'Creating account...'
+              : role === 'bank'
+              ? 'Create Blood Bank account'
+              : isEmailMode
+              ? 'Create account'
+              : 'Verify and continue'}
+          </Button>
+        </form>
 
-            <Field
-              id="email-name"
-              label={role === 'bank' ? 'Blood bank name' : 'Full name'}
-              icon={role === 'bank' ? 'verified' : 'profile'}
-              placeholder={role === 'bank' ? 'e.g. Civil Hospital Blood Centre' : 'Rushi Patil'}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              error={errors.fullName}
-            />
-            <Field
-              id="email-addr"
-              label="Email address"
-              type="email"
-              icon="mail"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
-            />
-            <Field
-              id="email-pass"
-              label="Password"
-              type="password"
-              icon="lock"
-              placeholder="Minimum 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-            />
+        {/* Divider */}
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-px bg-borderSoft" />
+          <span className="text-[13px] font-medium text-charcoal-subtle">or</span>
+          <div className="flex-1 h-px bg-borderSoft" />
+        </div>
 
-            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting} className="mt-2">
-              {submitting
-                ? 'Creating account...'
-                : role === 'bank'
-                ? 'Create Blood Bank account'
-                : 'Create account'}
-            </Button>
-          </form>
-        )}
+        {/* Continue with Google */}
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          fullWidth
+          onClick={handleGoogleContinue}
+          className="gap-3"
+        >
+          <GoogleMark />
+          Continue with Google
+        </Button>
 
         <p className="text-center text-[15px] text-charcoal-muted mt-1 pb-4">
           Already have an account?{' '}
